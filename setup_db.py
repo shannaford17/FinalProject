@@ -1,0 +1,87 @@
+import os
+import django
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+django.setup()
+
+from app.models import Car, Client, ServicePackage, Service, Appointment, Owns, Sale, PartOfPackage, Part, Inventory, CustomerCars, AdditionallyScheduled, WasPerformed, FailureRequires
+
+# Clear all tables
+print('Clearing all tables...')
+Car.objects.all().delete()
+Client.objects.all().delete()
+ServicePackage.objects.all().delete()
+Service.objects.all().delete()
+Appointment.objects.all().delete()
+Owns.objects.all().delete()
+Sale.objects.all().delete()
+PartOfPackage.objects.all().delete()
+Part.objects.all().delete()
+Inventory.objects.all().delete()
+CustomerCars.objects.all().delete()
+AdditionallyScheduled.objects.all().delete()
+WasPerformed.objects.all().delete()
+FailureRequires.objects.all().delete()
+print('Done.')
+
+print('Setting up Client table...')
+client1 = Client.objects.create(first_name='Alice', last_name='Gallegos', email='alice.gallegos@email.com', address_line_1='12 Penny Lane', address_line_2='', phone='908-555-5837')
+client2 = Client.objects.create(first_name='Bob', last_name='Pugh', email='bob.pugh@email.com', address_line_1='58 Electric Avenue', address_line_2='Apt. 10', phone='973-555-1263')
+client3 = Client.objects.create(first_name='Carol', last_name='Stephenson', email='carol.stephenson@email.com', address_line_1='221B Baker St.', address_line_2='', phone='201-555-9238')
+client4 = Client.objects.create(first_name='Dave', last_name='Zavala', email='dave.zavala@email.com', address_line_1='102 Beale Street', address_line_2='', phone='732-555-6467')
+print('Done.')
+
+print('Setting up Car table...')
+car1 = Car.objects.create(vin=1, make='Nissan', model='Skyline', year=1999)
+car2 = Car.objects.create(vin=2, make='Toyota', model='Supra', year=1994)
+car3 = Car.objects.create(vin=3, make='Audi', model='Quattro', year=1980)
+car4 = Car.objects.create(vin=4, make='Honda', model='Civic Type R', year=1999)
+car5 = Car.objects.create(vin=5, make='Mazda', model='Miata', year=1997)
+print('Done.')
+
+print('Setting up ServicePackage...')
+package1 = ServicePackage.objects.create(package_id=1, package_name='1-Year Package')
+package2 = ServicePackage.objects.create(package_id=2, package_name='2-Year Package')
+package3 = ServicePackage.objects.create(package_id=3, package_name='3-Year Package')
+package4 = ServicePackage.objects.create(package_id=4, package_name='4-Year Package')
+package5 = ServicePackage.objects.create(package_id=5, package_name='5-Year Package')
+print('Done.')
+
+print('Setting up Appointment')
+appointment1 = Appointment.objects.create(appointment_id=1, vin=car1, package_id=package1, datetime_dropoff='2026-12-01T10:00:00Z', datetime_pickup='2026-12-03T10:00:00Z')
+appointment2 = Appointment.objects.create(appointment_id=2, vin=car1, package_id=package1, datetime_dropoff='2026-12-04T10:00:00Z', datetime_pickup='2026-6-05T10:00:00Z')
+appointment3 = Appointment.objects.create(appointment_id=3, vin=car2, package_id=package1, datetime_dropoff='2026-12-08T10:00:00Z', datetime_pickup='2026-12-11T10:00:00Z')
+print('Done.')
+
+print('Setting up Owns...')
+owns1 = Owns.objects.create(client_id=client1, vin=car1)
+owns2 = Owns.objects.create(client_id=client2, vin=car2)
+owns3 = Owns.objects.create(client_id=client3, vin=car3)
+owns4 = Owns.objects.create(client_id=client3, vin=car4)
+owns5 = Owns.objects.create(client_id=client4, vin=car5)
+print('Done.')
+
+print('Setting up Sale...')
+sale1 = Sale.objects.create(client_id=client1, vin=car1, sale_price=80000, date='2023-10-25')
+sale1 = Sale.objects.create(client_id=client2, vin=car2, sale_price=90000, date='2024-7-30')
+sale1 = Sale.objects.create(client_id=client3, vin=car4, sale_price=75000, date='2021-4-21')
+sale1 = Sale.objects.create(client_id=client4, vin=car5, sale_price=12000, date='2019-8-20')
+print('Done.')
+
+print('Setting up Service...')
+service1 = Service.objects.create(service_id=1, est_labor_cost=1000, service_type='Test', time=1)
+service2 = Service.objects.create(service_id=2, est_labor_cost=500, service_type='Test', time=.5)
+service3 = Service.objects.create(service_id=3, est_labor_cost=300, service_type='PartReplacement', time=2)
+service4 = Service.objects.create(service_id=4, est_labor_cost=20, service_type='PartReplacement', time=.2)
+service5 = Service.objects.create(service_id=5, est_labor_cost=1200, service_type='Test', time=5)
+service6 = Service.objects.create(service_id=6, est_labor_cost=800, service_type='PartReplacement', time=1.5)
+print('Done.')
+
+print('Setting up Part...')
+part1 = Part.objects.create(part_id=1, service_id=service3, name='Oil', cost=20)
+part2 = Part.objects.create(part_id=2, service_id=service3, name='Gasket', cost=5)
+part3 = Part.objects.create(part_id=3, service_id=service4, name='Headrest', cost=100)
+part4 = Part.objects.create(part_id=4, service_id=service6, name='Muffler', cost=300)
+part5 = Part.objects.create(part_id=5, service_id=service4, name='Spark Plug', cost=50)
+print('Done.')
+
