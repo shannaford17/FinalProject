@@ -1,0 +1,21 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/global.css' %}"
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>
+            {% block title %}Dealership CRM Portal{% endblock %}
+        </title>
+    </head>
+    <body>
+        <nav>
+            <a href="">Home</a>
+            <a href="/sales">Sales</a>
+            <a href="/service">Service</a>
+            <a href="/statistics">Statistics</a>
+        </nav>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </body>
+</html>

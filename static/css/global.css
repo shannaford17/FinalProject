@@ -1,0 +1,65 @@
+html {
+    background-color:whitesmoke;
+}
+
+body {
+    background-color: white;
+    margin-left: 40;
+    margin-right: 40;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.content {
+    margin: 20;
+}
+
+.field-sm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25;
+    width: 200;
+}
+
+.field-md {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25;
+    width: 420;
+}
+
+.row {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-header {
+    font-weight: bold;
+    font-size: large;
+    margin-bottom: 5;
+}
+
+input {
+    height: 30px;
+}
+
+select {
+    height: 30px;
+}
+
+button {
+    background-color:steelblue;
+    border: none;
+    text-align: center;
+    height: 30;
+    width: 100;
+    border-radius: 5px;
+    font-weight: bolder;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(0.9)
+}
