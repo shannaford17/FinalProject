@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Schedule Appointment{% endblock %}
+{% block content %}
+<div class="content">
+    <form action="{% url 'schedule_appointment' %}" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="section-header">
+            Customer and Vehicle Information
+        </div>
+        <div class="row">
+            <div class="field-md">
+                {{ form.client_id.label_tag }}
+                {{ form.client_id }}
+                {{ form.client_id.errors }}
+            </div>
+            <div class="field-md">
+                {{ form.vin.label_tag }}
+                {{ form.vin }}
+                {{ form.vin.errors }}
+            </div>
+        </div>
+
+        <div class="section-header">
+            Service Package
+        </div>
+        <div class="row">
+            <div class="field-md">
+                {{ form.package_id.label_tag }}
+                {{ form.package_id }}
+                {{ form.package_id.errors }}
+            </div>
+        </div>
+
+        <div class="section-header">
+            Appointment Date and Time
+        </div>
+        <div class="row">
+            <div class="field-md">
+                {{ form.datetime_start.label_tag }}
+                {{ form.datetime_start }}
+                {{ form.datetime_start.errors }}
+            </div>
+            <div class="field-md">
+                {{ form.datetime_end.label_tag }}
+                {{ form.datetime_end }}
+                {{ form.datetime_end.errors }}
+            </div>
+        </div>
+
+        <div class="section-header">
+            Additional Services
+        </div>
+        <div class="row">
+            <div class="field-md">
+                {{ form.additional_services }}
+                {{ form.additional_services.errors }}
+            </div>
+        </div>
+
+        <div class="row">
+            <button class="submit" type="submit">Schedule Appointment</button>
+            <a href="{% url 'service' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

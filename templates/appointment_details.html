@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Appointment Details{% endblock %}
+{% block content %}
+<div class="content">
+        {% if messages %}
+        {% for message in messages %}
+            <p style="color: red;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <div class="section-header">
+        Appointment #{{ appointment.appointment_id }}
+    </div>
+    <div class="row">
+        <a href="{% url 'service' %}">Back to Service Appointments</a>
+    </div>
+
+    <div class="section-header">
+        Customer and Vehicle Information
+    </div>
+    <p>Customer: {{ appointment.client_id }}</p>
+    <p>Email: {{ appointment.client_id.email }}</p>
+    <p>Phone: {{ appointment.client_id.phone }}</p>
+    <p>Vehicle: {{ appointment.vin }}</p>
+    <p>VIN: {{ appointment.vin_id }}</p>
+    <p>State: {{ appointment.vin.state }}</p>
+
+    <div class="section-header">
+        Appointment Information
+    </div>
+    <p>Service Package: {{ appointment.package_id }}</p>
+    <p>Scheduled Start: {{ appointment.datetime_start|date:"m/d/Y g:i A" }}</p>
+    <p>Scheduled End: {{ appointment.datetime_end|date:"m/d/Y g:i A" }}</p>
+    <p>Drop-off: {{ appointment.datetime_dropoff|date:"m/d/Y g:i A"|default:"Not recorded" }}</p>
+    <p>Pickup: {{ appointment.datetime_pickup|date:"m/d/Y g:i A"|default:"Not recorded" }}</p>
+    <p>
+        Status:
+        {% if appointment.datetime_pickup %}
+            Completed
+        {% elif appointment.datetime_dropoff %}
+            In Progress
+        {% else %}
+            Scheduled
+        {% endif %}
+    </p>
+
+    {% if not appointment.datetime_dropoff and not appointment.datetime_pickup %}
+    <div class="row">
+        <form action="{% url 'record_dropoff' appointment.appointment_id %}" method="post">
+            {% csrf_token %}
+            <button class="submit" type="submit">Record Vehicle Drop-off</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="section-header">
+        Services Included in Package
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Service Type</th>
+                <th>Estimated Time (Hours)</th>
+                <th>Estimated Labor Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in package_services %}
+            <tr>
+                <td>{{ item.service_id.service_name }}</td>
+                <td>{{ item.service_id.service_type }}</td>
+                <td>{{ item.service_id.time }}</td>
+                <td>${{ item.service_id.est_labor_cost|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No package services found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="section-header">
+        Additional Scheduled Services
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Service Type</th>
+                <th>Estimated Time (Hours)</th>
+                <th>Estimated Labor Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in additional_services %}
+            <tr>
+                <td>{{ item.service_id.service_name }}</td>
+                <td>{{ item.service_id.service_type }}</td>
+                <td>{{ item.service_id.time }}</td>
+                <td>${{ item.service_id.est_labor_cost|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No additional services scheduled.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="section-header">
+        Services Performed
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Actual Time (Hours)</th>
+                <th>Actual Labor Cost</th>
+                <th>Test Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in performed_services %}
+            <tr>
+                <td>{{ item.service_id.service_name }}</td>
+                <td>{{ item.time }}</td>
+                <td>${{ item.labor_cost|floatformat:2 }}</td>
+                <td>
+                    {% if item.service_id.service_type == 'Test' %}
+                        {{ item.get_test_result_display|default:"Not recorded" }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No services performed yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="section-header">
+        Parts Used
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Part</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in parts_used %}
+            <tr>
+                <td>{{ item.performed_id.service_id.service_name }}</td>
+                <td>{{ item.part_id.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.unit_price|floatformat:2 }}</td>
+                <td>${{ item.total_cost|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No parts recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if appointment.datetime_dropoff and not appointment.datetime_pickup %}
+    {% for entry in part_forms %}
+    <div class="section-header">
+        Record Part Used - {{ entry.performed.service_id.service_name }}
+    </div>
+    <form action="{% url 'record_part_used' appointment.appointment_id entry.performed.pk %}" method="post">
+        {% csrf_token %}
+        {{ entry.form.non_field_errors }}
+
+        <div class="row">
+            <div class="field-md">
+                {{ entry.form.part_id.label_tag }}
+                {{ entry.form.part_id }}
+                {{ entry.form.part_id.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="field-sm">
+                {{ entry.form.quantity.label_tag }}
+                {{ entry.form.quantity }}
+                {{ entry.form.quantity.errors }}
+            </div>
+            <div class="field-sm">
+                {{ entry.form.unit_price.label_tag }}
+                {{ entry.form.unit_price }}
+                {{ entry.form.unit_price.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <button class="submit" type="submit">Record Part</button>
+        </div>
+    </form>
+    {% endfor %}
+
+    <div class="section-header">
+        Record Service Performed
+    </div>
+    <form action="{% url 'appointment_details' appointment.appointment_id %}" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="row">
+            <div class="field-md">
+                {{ form.service_id.label_tag }}
+                {{ form.service_id }}
+                {{ form.service_id.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="field-sm">
+                {{ form.labor_cost.label_tag }}
+                {{ form.labor_cost }}
+                {{ form.labor_cost.errors }}
+            </div>
+            <div class="field-sm">
+                {{ form.time.label_tag }}
+                {{ form.time }}
+                {{ form.time.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="field-sm">
+                {{ form.test_result.label_tag }}
+                {{ form.test_result }}
+                {{ form.test_result.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <button class="submit" type="submit">Record Service</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+    {% if appointment.datetime_dropoff and not appointment.datetime_pickup %}
+    <div class="section-header">
+        Vehicle Pickup
+    </div>
+        <div class="row">
+        <form action="{% url 'record_pickup' appointment.appointment_id %}" method="post">
+            {% csrf_token %}
+            <button class="submit" type="submit">Record Vehicle Pickup</button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if appointment.datetime_pickup %}
+    <div class="row">
+        <form action="{% url 'service_bill' appointment.appointment_id %}" method="get">
+            <button class="submit" type="submit">View Service Bill</button>
+        </form>
+    </div>
+    {% endif %}
+
+{% endblock %}
