@@ -31,10 +31,10 @@ with transaction.atomic():
     print('Done.')
 
 print('Setting up Client table...')
-client1 = Client.objects.create(first_name='Alice', last_name='Gallegos', email='alice.gallegos@email.com', address_line_1='12 Penny Lane', address_line_2='', phone='908-555-5837')
-client2 = Client.objects.create(first_name='Bob', last_name='Pugh', email='bob.pugh@email.com', address_line_1='58 Electric Avenue', address_line_2='Apt. 10', phone='973-555-1263')
-client3 = Client.objects.create(first_name='Carol', last_name='Stephenson', email='carol.stephenson@email.com', address_line_1='221B Baker St.', address_line_2='', phone='201-555-9238')
-client4 = Client.objects.create(first_name='Dave', last_name='Zavala', email='dave.zavala@email.com', address_line_1='102 Beale Street', address_line_2='', phone='732-555-6467')
+client1 = Client.objects.create(first_name='Alice', last_name='Gallegos', email='alice.gallegos@email.com', address_line_1='12 Penny Lane', address_line_2='', phone='908-555-5837', city='Newark', state='NJ')
+client2 = Client.objects.create(first_name='Bob', last_name='Pugh', email='bob.pugh@email.com', address_line_1='58 Electric Avenue', address_line_2='Apt. 10', phone='973-555-1263', city='Newark', state='NJ')
+client3 = Client.objects.create(first_name='Carol', last_name='Stephenson', email='carol.stephenson@email.com', address_line_1='221B Baker St.', address_line_2='', phone='201-555-9238', city='Newark', state='NJ')
+client4 = Client.objects.create(first_name='Dave', last_name='Zavala', email='dave.zavala@email.com', address_line_1='102 Beale Street', address_line_2='', phone='732-555-6467', city='Newark', state='NJ')
 print('Done.')
 
 print('Setting up Car table...')

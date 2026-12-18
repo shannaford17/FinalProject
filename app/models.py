@@ -18,6 +18,9 @@ class Client(models.Model):
     address_line_1 = models.CharField(max_length=100)
     address_line_2 = models.CharField(max_length=100, null=True)
     phone = models.CharField(max_length=100)
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
