@@ -1,0 +1,163 @@
+
+{% extends "base.html" %}
+{% block title %}Service Bill{% endblock %}
+{% block content %}
+
+<style>
+    .bill-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    .bill-table th,
+    .bill-table td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: left;
+    }
+
+    .bill-table th {
+        background-color: #f2f2f2;
+    }
+
+    .bill-summary {
+        margin-top: 20px;
+        padding: 15px;
+        border-top: 2px solid #333;
+    }
+
+    @media print {
+        body {
+            background-color: white;
+            margin: 0;
+        }
+
+        nav,
+        header,
+        .no-print {
+            display: none !important;
+        }
+
+        .content {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .bill-table tr {
+            break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="content">
+    <div class="section-header">
+        Service Bill - Appointment #{{ appointment.appointment_id }}
+    </div>
+
+    <div class="row no-print">
+        <a href="{% url 'appointment_details' appointment.appointment_id %}">Back to Appointment Details</a>
+    </div>
+
+    <div class="section-header">
+        Customer and Vehicle Information
+    </div>
+    <p>Customer: {{ appointment.client_id }}</p>
+    <p>Email: {{ appointment.client_id.email }}</p>
+    <p>Phone: {{ appointment.client_id.phone }}</p>
+    <p>Vehicle: {{ appointment.vin }}</p>
+    <p>VIN: {{ appointment.vin_id }}</p>
+    <p>License Plate: {{ appointment.vin.license_plate }}</p>
+    <p>State: {{ appointment.vin.state }}</p>
+
+    <div class="section-header">
+        Appointment Information
+    </div>
+    <p>Service Package: {{ appointment.package_id }}</p>
+    <p>Drop-off: {{ appointment.datetime_dropoff|date:"m/d/Y g:i A" }}</p>
+    <p>Pickup: {{ appointment.datetime_pickup|date:"m/d/Y g:i A" }}</p>
+    <p>Total Appointment Duration: {{ duration_hours|floatformat:2 }} hours</p>
+
+    <div class="section-header">
+        Labor Charges
+    </div>
+    <table class="bill-table">
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Actual Time (Hours)</th>
+                <th>Test Result</th>
+                <th>Labor Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in performed_services %}
+            <tr>
+                <td>{{ item.service_id.service_name }}</td>
+                <td>{{ item.time }}</td>
+                <td>{{ item.test_result|default:"N/A" }}</td>
+                <td>${{ item.labor_cost|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No services performed.</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <th>Total Labor</th>
+                <th>{{ total_labor_time|floatformat:2 }}</th>
+                <th></th>
+                <th>${{ total_labor_cost|floatformat:2 }}</th>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-header">
+        Parts Charges
+    </div>
+    <table class="bill-table">
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Part</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in parts_used %}
+            <tr>
+                <td>{{ item.performed_id.service_id.service_name }}</td>
+                <td>{{ item.part_id.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.unit_price|floatformat:2 }}</td>
+                <td>${{ item.total_cost|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No parts used.</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <th colspan="4">Total Parts</th>
+                <th>${{ total_parts_cost|floatformat:2 }}</th>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="bill-summary">
+        <div class="section-header">
+            Billing Summary
+        </div>
+        <p>Total Labor Cost: ${{ total_labor_cost|floatformat:2 }}</p>
+        <p>Total Parts Cost: ${{ total_parts_cost|floatformat:2 }}</p>
+        <h2>Total Amount Due: ${{ total_cost|floatformat:2 }}</h2>
+    </div>
+
+    <div class="row no-print">
+        <button class="submit" type="button" onclick="window.print()">Print Service Bill</button>
+    </div>
+</div>
+{% endblock %}

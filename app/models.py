@@ -19,23 +19,38 @@ class Client(models.Model):
     address_line_2 = models.CharField(max_length=100, null=True)
     phone = models.CharField(max_length=100)
 
+    def __str__(self):
+        return f"{self.first_name} {self.last_name}"
+
 class ServicePackage(models.Model):
     package_id = models.BigAutoField(primary_key=True)
     package_name = models.CharField(max_length=100)
 
+    def __str__(self):
+        return self.package_name
+
 class Service(models.Model):
     service_id = models.BigAutoField(primary_key=True)
+    service_name = models.CharField(max_length=100)
     est_labor_cost = models.FloatField()
     service_type = models.CharField(max_length=100)
     time = models.FloatField()
 
+    def __str__(self):
+        return self.service_name
+
 class Appointment(models.Model):
     appointment_id = models.BigAutoField(primary_key=True)
-    vin = models.ForeignKey(Car, null=True, on_delete=models.SET_NULL)
-    package_id = models.ForeignKey(ServicePackage, null=True, on_delete=models.SET_NULL)
-    datetime_dropoff = models.DateTimeField()
-    datetime_pickup = models.DateTimeField()
+    client_id = models.ForeignKey(Client, on_delete=models.PROTECT)
+    vin = models.ForeignKey("CustomerCars", on_delete=models.PROTECT)
+    package_id = models.ForeignKey(ServicePackage, on_delete=models.PROTECT)
+    datetime_start = models.DateTimeField()
+    datetime_end = models.DateTimeField()
+    datetime_dropoff = models.DateTimeField(null=True, blank=True)
+    datetime_pickup = models.DateTimeField(null=True, blank=True)
 
+    def __str__(self):
+        return f"Appointment {self.appointment_id}"
 class Owns(models.Model):
     client_id = models.ForeignKey(Client, on_delete=models.CASCADE)
     vin = models.ForeignKey(Car, on_delete=models.CASCADE)
@@ -62,9 +77,12 @@ class Inventory(models.Model):
     original_price = models.FloatField()
 
 class CustomerCars(models.Model):
-    vin = models.ForeignKey(Car, on_delete=models.CASCADE)
+    vin = models.OneToOneField(Car, primary_key=True, on_delete=models.CASCADE)
     license_plate = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"{self.vin.year} {self.vin.make} {self.vin.model} ({self.license_plate})"
 
 class AdditionallyScheduled(models.Model):
     appointment_id = models.ForeignKey(Appointment, null=True, on_delete=models.SET_NULL)
@@ -75,6 +93,13 @@ class WasPerformed(models.Model):
     appointment_id = models.ForeignKey(Appointment, null=True, on_delete=models.SET_NULL)
     labor_cost = models.FloatField()
     time = models.FloatField()
+    test_result = models.CharField(max_length=10, choices=[('Pass', 'Pass'), ('Fail', 'Fail')], null=True, blank=True)
+
+class PartUsed(models.Model):
+    performed_id = models.ForeignKey(WasPerformed, on_delete=models.CASCADE)
+    part_id = models.ForeignKey(Part, on_delete=models.PROTECT)
+    quantity = models.PositiveIntegerField(default=1)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
 
 class FailureRequires(models.Model):
     test_id = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='test')

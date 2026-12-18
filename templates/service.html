@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Service Appointments{% endblock %}
+{% block content %}
+<div class="content">
+    <div class="section-header">
+        Service Appointments
+    </div>
+    <div class="row">
+        <a href="{% url 'schedule_appointment' %}">Schedule Appointment</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Appointment ID</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Service Package</th>
+                <th>Scheduled Start</th>
+                <th>Scheduled End</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.appointment_id }}</td>
+                <td>{{ appointment.client_id }}</td>
+                <td>{{ appointment.vin }}</td>
+                <td>{{ appointment.package_id }}</td>
+                <td>{{ appointment.datetime_start|date:"m/d/Y g:i A" }}</td>
+                <td>{{ appointment.datetime_end|date:"m/d/Y g:i A" }}</td>
+                <td>
+                    {% if appointment.datetime_pickup %}
+                        Completed
+                    {% elif appointment.datetime_dropoff %}
+                        In Progress
+                    {% else %}
+                        Scheduled
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'appointment_details' appointment.appointment_id %}">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">No appointments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
