@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="content">
+    <form action="" method="post" class="client-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="row">
+            <div class="section-header">
+                Sales
+            </div>
+        </div>
+        <div class="row">
+            <a href="{% url 'clients' %}">New Client</a>
+        </div>
+        <div class="row">       
+            <div class="field-sm">                
+                {{ form.client_id }}
+                {{ form.client_id.errors }}
+            </div>
+            <div class="field-sm">                
+                {{ form.inventory }}
+                {{ form.inventory.errors }}
+            </div>                        
+        </div>
+        <div class="row">     
+            <div class="field-sm">                                
+                <div class="field-label">                     
+                </div>
+                <div class="field-input">
+                    {{ form.sale_price }}
+                    {{ form.sale_price.errors }}
+                </div>                
+            </div>       
+            <div class="field-sm">
+                <div class="field-label">
+                    {{ form.date.label }}
+                </div>
+                <div class="field-input">
+                    {{ form.date }}
+                    {{ form.date.errors }}
+                </div>                                
+            </div>
+        </div>   
+        <div class="row">
+            <button class="submit" type="submit">Submit</button>
+        </div>     
+    </form>
+</div>
+
+{% endblock %}

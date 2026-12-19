@@ -8,10 +8,10 @@ class Car(models.Model):
     year = models.IntegerField()
 
     def __str__(self):
-        return self.vin
+        return str(self.vin)
 
 
-class Client(models.Model):
+class Client(models.Model):    
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     email = models.CharField(max_length=100)
@@ -54,15 +54,16 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"Appointment {self.appointment_id}"
+
 class Owns(models.Model):
     client_id = models.ForeignKey(Client, on_delete=models.CASCADE)
     vin = models.ForeignKey(Car, on_delete=models.CASCADE)
 
 class Sale(models.Model):
     client_id = models.ForeignKey(Client, null=True, on_delete=models.SET_NULL)
-    vin = models.ForeignKey(Car, null=True, on_delete=models.SET_NULL)
+    vin = models.ForeignKey("CustomerCars", null=True, on_delete=models.SET_NULL)
     sale_price = models.FloatField()
-    date = models.DateField()
+    date = models.DateField()    
 
 class PartOfPackage(models.Model):
     service_id = models.ForeignKey(Service, on_delete=models.CASCADE)
@@ -76,8 +77,11 @@ class Part(models.Model):
     cost = models.FloatField()
 
 class Inventory(models.Model):
-    vin = models.ForeignKey(Car, on_delete=models.CASCADE)
+    vin = models.ForeignKey(Car, primary_key=True, on_delete=models.CASCADE)
     original_price = models.FloatField()
+
+    def __str__(self):
+        return f"{self.vin} {self.vin.year} {self.vin.make} {self.vin.model}"
 
 class CustomerCars(models.Model):
     vin = models.OneToOneField(Car, primary_key=True, on_delete=models.CASCADE)

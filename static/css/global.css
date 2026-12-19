@@ -13,6 +13,12 @@ body {
     margin: 20;
 }
 
+.field-label {
+    font-weight: 600;
+    font-size: medium;
+    margin-bottom: 5;
+}
+
 .field-sm {
     display: flex;
     flex-direction: column;
@@ -61,5 +67,5 @@ button {
 }
 
 button:hover {
-    filter: brightness(0.9)
+    filter: brightness(0.9);
 }

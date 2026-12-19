@@ -1,5 +1,5 @@
 from django import forms
-from app.models import Appointment, Service, Owns, PartOfPackage, WasPerformed, PartUsed, Part
+from app.models import Appointment, Service, Owns, PartOfPackage, WasPerformed, PartUsed, Part, Sale, Client, Inventory
 
 
 class AppointmentForm(forms.ModelForm):
@@ -142,4 +142,41 @@ class PartUsedForm(forms.ModelForm):
             raise forms.ValidationError('Unit price cannot be negative.')
 
         return unit_price
-    
+
+
+class SaleForm(forms.ModelForm):
+
+    inventory = forms.ModelChoiceField(
+        queryset=Inventory.objects.all(),
+        empty_label='- Select a car -'
+    )
+
+    class Meta:
+        model = Sale
+        fields = ['client_id', 'sale_price', 'date']
+        labels = {
+            'client_id': 'Client',            
+            'sale_price': 'Sale Price',
+            'date': 'Sale Date'
+        }
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'datetime-local'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)        
+        self.fields['client_id'].empty_label = '- Select a client -' 
+        for field in self.fields.values():
+            field.widget.attrs['placeholder'] = field.label
+
+    # def clean(self):
+    #     cleaned_data = super().clean()
+
+    #     sale_price = cleaned_data.get('sale_price')
+    #     sale_date = cleaned_data.get('date')
+
+    #     if sale_price and sale_price < 0:
+    #         self.add_error('sale_price', 'Sale pice cannot be negative.')
+
+    #     if sale_date and 
+

@@ -3,7 +3,7 @@ from django.http import HttpResponse, JsonResponse
 from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed
 from django.template import loader
 from django.db import transaction
-from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm
+from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm
 from django.utils import timezone
 from django.contrib import messages
 from django.views.decorators.http import require_POST
@@ -55,10 +55,26 @@ def update_car(request, vin):
     car.save()
     return redirect('/')
 
+def sale(request):
+    if request.method == 'POST':
+        form = SaleForm(request.POST)
+
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+
+        return redirect('sale')
+    
+    form = SaleForm()
+    context = {
+        "form": form
+    }
+
+    return render(request, 'sale.html', context)
+
 def clients(request):
     if request.method == 'POST':
-        data = request.POST
-        print(data)
+        data = request.POST        
         
         first_name = data.get('first_name')
         last_name = data.get('last_name')
@@ -66,6 +82,8 @@ def clients(request):
         address_line_1 = data.get('address_line_1')
         address_line_2 = data.get('address_line_2')
         phone = data.get('phone')
+        city = data.get('city')
+        state = data.get('state')
 
         Client.objects.create(
             first_name=first_name,
@@ -74,9 +92,11 @@ def clients(request):
             address_line_1=address_line_1,
             address_line_2=address_line_2,
             phone=phone,
+            city=city,
+            state=state
         )
 
-        return redirect(request.path)
+        return redirect('sales')
 
     return render(request, 'clients.html')
 
