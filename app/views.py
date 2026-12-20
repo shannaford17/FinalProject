@@ -1,15 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory
+from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory, Sale
 from django.template import loader
 from django.db import transaction
-from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm, CustomerCarsForm
+from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm, CustomerCarsForm, StatsDashboardForm
 from django.utils import timezone
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from decimal import Decimal
 from datetime import date
-from time import sleep
+from django.db.models import Sum, Count
 
 # Create your views here.
 def home(request):
@@ -113,7 +113,7 @@ def clients(request):
             state=state
         )
 
-        return redirect('sales')
+        return redirect('sale')
 
     return render(request, 'clients.html')
 
@@ -336,3 +336,30 @@ def service_bill(request, appointment_id):
     }
 
     return render(request, 'service_bill.html', context)
+
+
+def stats_dashboard(request):
+    
+    if request.method == 'POST':
+        form = StatsDashboardForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            sales = Sale.objects.all().filter(date__range=(str(data['start_date']), str(data['end_date'])))
+
+    else:
+        form = StatsDashboardForm()
+        sales = Sale.objects.all()
+
+    salesPerType = sales.values('vin__vin__make','vin__vin__model', 'vin__vin__year').annotate(
+        num_sold=Count('vin__vin'),
+        total_sales=Sum('sale_price')
+    )
+    
+    context = {
+        'form': form,
+        'sales': sales,
+        'numSales': sales.count(),
+        'salesPerType': salesPerType,
+    }
+
+    return render(request, 'stats_dashboard.html', context)

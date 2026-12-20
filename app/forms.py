@@ -179,3 +179,23 @@ class CustomerCarsForm(forms.ModelForm):
         super().__init__(*args, **kwargs)        
         for field in self.fields.values():
             field.widget.attrs['placeholder'] = field.label
+
+class StatsDashboardForm(forms.Form):
+    start_date = forms.DateField(
+        required=True,
+        widget=forms.DateInput(attrs={'type': 'date'})
+    )
+    end_date = forms.DateField(
+        required=True,
+        widget=forms.DateInput(attrs={'type': 'date'})
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        start = cleaned_data.get('start_date')
+        end = cleaned_data.get('end_date')
+
+        if start and end and end < start:
+            self.add_error('End date must be after start date.')
+
+        return cleaned_data

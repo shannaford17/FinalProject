@@ -69,3 +69,8 @@ button {
 button:hover {
     filter: brightness(0.9);
 }
+
+table td,
+table th {
+    padding: 8px 24px
+}

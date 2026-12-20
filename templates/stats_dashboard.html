@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="content">
+    <form action="" method="post" class="client-form">
+        {% csrf_token %}
+        {{ sale_form.non_field_errors }}
+        <div class="row">
+            <div class="field-sm">
+                <div class="field-label">
+                    {{ form.start_date.label }}
+                </div>
+                <div>
+                    {{ form.start_date }}
+                    {{ form.start_date.errors }}
+                </div>
+            </div>
+            <div class="field-sm">
+                <div class="field-label">
+                    {{ form.end_date.label }}
+                </div>
+                <div>
+                    {{ form.end_date }}
+                    {{ form.end_date.errors }}
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <button class="submit" type="submit">Submit</button>
+            <a href="{% url 'stats_dashboard' %}">Reset</a>
+        </div>    
+    </form>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Car</th>
+                <th>Sale Price</th>
+            </tr>    
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.date }}</td>
+                <td>{{ sale.client_id }}</td>
+                <td>{{ sale.vin }}</td>
+                <td>${{ sale.sale_price|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td>No records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="row">
+        <div class="field-label">Total Sales: </div>
+        <div>{{ numSales }}</div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Year</th>
+                <th>Make</th>
+                <th>Model</th>
+                <th>Num Sold</th>
+                <th>Total Sales</th>
+            </tr>    
+        </thead>
+        <tbody>
+            {% for type in salesPerType %}
+            <tr>
+                <td>{{ type.vin__vin__year }}</td>
+                <td>{{ type.vin__vin__make }}</td>
+                <td>{{ type.vin__vin__model }}</td>
+                <td>{{ type.num_sold }}</td>
+                <td>${{ type.total_sales|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td>No records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

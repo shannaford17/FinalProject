@@ -15,4 +15,5 @@ urlpatterns = [
     path('service/<int:appointment_id>/parts/<int:performed_id>/', views.record_part_used, name='record_part_used'),
     path('service/<int:appointment_id>/pickup/', views.record_pickup, name='record_pickup'),
     path('service/<int:appointment_id>/bill/', views.service_bill, name='service_bill'),
+    path('stats_dashboard/', views.stats_dashboard, name='stats_dashboard')
 ]
