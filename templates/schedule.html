@@ -65,4 +65,46 @@
         </div>
     </form>
 </div>
+
+{{ customer_vehicles|json_script:"customer-vehicles" }}
+
+<script>
+    const customerVehicles = JSON.parse(document.getElementById('customer-vehicles').textContent);
+    const customerSelect = document.getElementById('id_client_id');
+    const vehicleSelect = document.getElementById('id_vin');
+
+    function updateVehicles(selectedVehicle = '') {
+        const customerId = customerSelect.value;
+        const vehicles = customerVehicles[customerId] || [];
+
+        vehicleSelect.innerHTML = '';
+
+        if (!customerId) {
+            vehicleSelect.add(new Option('- Select a customer first -', ''));
+            vehicleSelect.disabled = true;
+            return;
+        }
+
+        if (vehicles.length === 0) {
+            vehicleSelect.add(new Option('- No vehicles available -', ''));
+            vehicleSelect.disabled = true;
+            return;
+        }
+
+        vehicleSelect.disabled = false;
+        vehicleSelect.add(new Option('- Select a vehicle -', ''));
+
+        vehicles.forEach(function(vehicle) {
+            vehicleSelect.add(new Option(vehicle.label, vehicle.vin));
+        });
+
+        vehicleSelect.value = selectedVehicle;
+    }
+
+    customerSelect.addEventListener('change', function() {
+        updateVehicles();
+    });
+
+    updateVehicles(vehicleSelect.value);
+</script>
 {% endblock %}

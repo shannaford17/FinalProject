@@ -20,6 +20,25 @@ class AppointmentForm(forms.ModelForm):
             'datetime_end': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['client_id'].empty_label = '- Select a customer -'
+        self.fields['vin'].empty_label = '- Select a vehicle -'
+        self.fields['vin'].queryset = CustomerCars.objects.none()
+        self.fields['vin'].error_messages['invalid_choice'] = 'The selected customer does not own this vehicle.'
+
+        if self.is_bound:
+            try:
+                client_id = int(self.data.get(self.add_prefix('client_id')))
+
+                owned_vehicles = Owns.objects.filter(client_id=client_id).values_list('vin_id', flat=True)
+
+                self.fields['vin'].queryset = CustomerCars.objects.filter(pk__in=owned_vehicles)
+
+            except (ValueError, TypeError, OverflowError):
+                pass
+
     def clean(self):
         cleaned_data = super().clean()
 
