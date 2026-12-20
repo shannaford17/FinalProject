@@ -1,5 +1,5 @@
 from django import forms
-from app.models import Appointment, Service, Owns, PartOfPackage, WasPerformed, PartUsed, Part, Sale, Client, Inventory
+from app.models import Appointment, Service, Owns, PartOfPackage, WasPerformed, PartUsed, Part, Sale, Client, Inventory, CustomerCars
 
 
 class AppointmentForm(forms.ModelForm):
@@ -146,21 +146,12 @@ class PartUsedForm(forms.ModelForm):
 
 class SaleForm(forms.ModelForm):
 
-    inventory = forms.ModelChoiceField(
-        queryset=Inventory.objects.all(),
-        empty_label='- Select a car -'
-    )
-
     class Meta:
         model = Sale
-        fields = ['client_id', 'sale_price', 'date']
+        fields = ['client_id', 'sale_price']
         labels = {
             'client_id': 'Client',            
             'sale_price': 'Sale Price',
-            'date': 'Sale Date'
-        }
-        widgets = {
-            'date': forms.DateInput(attrs={'type': 'datetime-local'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -169,14 +160,22 @@ class SaleForm(forms.ModelForm):
         for field in self.fields.values():
             field.widget.attrs['placeholder'] = field.label
 
-    # def clean(self):
-    #     cleaned_data = super().clean()
+class CustomerCarsForm(forms.ModelForm):
 
-    #     sale_price = cleaned_data.get('sale_price')
-    #     sale_date = cleaned_data.get('date')
+    inventory = forms.ModelChoiceField(
+        queryset=Inventory.objects.all(),
+        empty_label='- Select a car -'
+    )
+    
+    class Meta:
+        model = CustomerCars
+        fields = ['license_plate', 'state']
+        labels = {
+            'license_plate': 'License Plate',
+            'state': 'State'
+        }
 
-    #     if sale_price and sale_price < 0:
-    #         self.add_error('sale_price', 'Sale pice cannot be negative.')
-
-    #     if sale_date and 
-
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)        
+        for field in self.fields.values():
+            field.widget.attrs['placeholder'] = field.label

@@ -1,14 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed
+from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory
 from django.template import loader
 from django.db import transaction
-from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm
+from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm, CustomerCarsForm
 from django.utils import timezone
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from decimal import Decimal
-
+from datetime import date
+from time import sleep
 
 # Create your views here.
 def home(request):
@@ -57,17 +58,33 @@ def update_car(request, vin):
 
 def sale(request):
     if request.method == 'POST':
-        form = SaleForm(request.POST)
+        sale_form = SaleForm(request.POST, prefix='sale')
+        customer_cars_form = CustomerCarsForm(request.POST, prefix='customer_cars')
+        if sale_form.is_valid() and customer_cars_form.is_valid():
+            # insert car bought from Inventory to CustomerCar
+            customer_car = customer_cars_form.save(commit=False)
+            car = customer_cars_form.cleaned_data['inventory'].vin
+            customer_car.vin = car
+            customer_car.save()
 
-        if form.is_valid():
-            with transaction.atomic():
-                form.save()
+            # delete sold car from Inventory
+            Inventory.objects.filter(pk=car).delete()
 
-        return redirect('sale')
-    
-    form = SaleForm()
+            # insert sale data to Sale
+            sale = sale_form.save(commit=False)
+            car = CustomerCars.objects.get(pk=car.vin)
+            sale.vin = customer_car
+            sale_date = date.today().isoformat()
+            sale.date = sale_date
+            sale.save()
+
+            return redirect('sale')
+
+    sale_form = SaleForm(prefix='sale')
+    customer_cars_form = CustomerCarsForm(prefix='customer_cars')
     context = {
-        "form": form
+        "sale_form": sale_form,
+        "customer_cars_form": customer_cars_form
     }
 
     return render(request, 'sale.html', context)

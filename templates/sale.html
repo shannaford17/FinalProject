@@ -4,7 +4,7 @@
 <div class="content">
     <form action="" method="post" class="client-form">
         {% csrf_token %}
-        {{ form.non_field_errors }}
+        {{ sale_form.non_field_errors }}
         <div class="row">
             <div class="section-header">
                 Sales
@@ -15,36 +15,33 @@
         </div>
         <div class="row">       
             <div class="field-sm">                
-                {{ form.client_id }}
-                {{ form.client_id.errors }}
+                {{ sale_form.client_id }}
+                {{ sale_form.client_id.errors }}
             </div>
             <div class="field-sm">                
-                {{ form.inventory }}
-                {{ form.inventory.errors }}
+                {{ customer_cars_form.inventory }}
+                {{ customer_cars_form.inventory.errors }}
             </div>                        
         </div>
         <div class="row">     
             <div class="field-sm">                                
-                <div class="field-label">                     
-                </div>
-                <div class="field-input">
-                    {{ form.sale_price }}
-                    {{ form.sale_price.errors }}
-                </div>                
-            </div>       
-            <div class="field-sm">
-                <div class="field-label">
-                    {{ form.date.label }}
-                </div>
-                <div class="field-input">
-                    {{ form.date }}
-                    {{ form.date.errors }}
-                </div>                                
+                {{ sale_form.sale_price }}
+                {{ sale_form.sale_price.errors }}
             </div>
+            <div class="field-sm">
+                {{ customer_cars_form.license_plate }}
+                {{ customer_cars_form.license_plate.errors }}
+            </div>       
+        </div>   
+        <div class="row">     
+            <div class="field-sm">                                
+                {{ customer_cars_form.state }}
+                {{ customer_cars_form.state.errors }}
+            </div>       
         </div>   
         <div class="row">
             <button class="submit" type="submit">Submit</button>
-        </div>     
+        </div>    
     </form>
 </div>
 
