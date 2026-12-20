@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory, Sale
+from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory, Sale, Owns
 from django.template import loader
 from django.db import transaction
 from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm, CustomerCarsForm, StatsDashboardForm
@@ -13,18 +13,7 @@ from django.db.models import Sum, Count
 
 # Create your views here.
 def home(request):
-    cars = Car.objects.all()
-    car = Car.objects.get(id=1)
-    cars_attributes = {
-        field.name: getattr(car, field.name) for field in car._meta.concrete_fields
-    }
-    context = {
-        'cars_attributes': cars_attributes,
-        'cars': cars
-    }
-    return render(request, "home.html", context)
-
-
+    return redirect('sale')
 
 def cars(request):
     data = list(Car.objects.values('vin'))
@@ -77,6 +66,9 @@ def sale(request):
             sale_date = date.today().isoformat()
             sale.date = sale_date
             sale.save()
+
+            # create ownership record for the purchased vehicle
+            Owns.objects.get_or_create(client_id=sale.client_id, vin=customer_car.vin)
 
             return redirect('sale_details', vin=sale.vin_id)
 
@@ -152,8 +144,20 @@ def schedule_appointment(request):
     else:
         form = AppointmentForm()
 
+    customer_vehicles = {}
+
+    for ownership in Owns.objects.all():
+        vehicles = CustomerCars.objects.filter(pk=ownership.vin_id).select_related('vin')
+
+        for vehicle in vehicles:
+            customer_vehicles.setdefault(str(ownership.client_id_id), []).append({
+                'vin': str(vehicle.pk),
+                'label': str(vehicle)
+            })
+
     context = {
-        'form': form
+        'form': form,
+        'customer_vehicles': customer_vehicles
     }
 
     return render(request, 'schedule.html', context)

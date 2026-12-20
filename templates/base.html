@@ -9,10 +9,10 @@
     </head>
     <body>
         <nav>
-            <a href="">Home</a>
-            <a href="/sale">Sales</a>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'sale' %}">Sales</a>
             <a href="{% url 'service' %}">Service</a>
-            <a href="/stats_dashboard">Statistics</a>
+            <a href="{% url 'stats_dashboard' %}">Statistics</a>
         </nav>
         <main>
             {% block content %}{% endblock %}
