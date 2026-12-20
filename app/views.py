@@ -78,7 +78,7 @@ def sale(request):
             sale.date = sale_date
             sale.save()
 
-            return redirect('sale')
+            return redirect('sale_details', vin=sale.vin_id)
 
     sale_form = SaleForm(prefix='sale')
     customer_cars_form = CustomerCarsForm(prefix='customer_cars')
@@ -88,6 +88,16 @@ def sale(request):
     }
 
     return render(request, 'sale.html', context)
+
+def sale_details(request, vin):
+    sale = Sale.objects.get(vin_id=vin)
+    print(sale)
+    
+    context = {
+        'sale': sale,
+    }
+
+    return render(request, 'sale_details.html', context)
 
 def clients(request):
     if request.method == 'POST':

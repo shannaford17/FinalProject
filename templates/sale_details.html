@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="content">
+    <div class="section-header">
+        Sale Details
+    </div>
+    <p>Client: {{ sale.client_id }} </p>
+    <p>Car: {{ sale.vin }} </p>
+    <p>Sale Price: ${{ sale.sale_price|floatformat:2 }} </p>
+    <p>Date: {{ sale.date }} </p>
+    <div class="row no-print">
+        <button class="submit" type="button" onclick="window.print()">Print Bill</button>
+    </div>
+    <div class="row">
+        <a href="{% url 'sale' %}">Return</a>
+    </div>
+</div>
+
+{% endblock %}
