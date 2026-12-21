@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory, Sale
+from .models import Car, Client, Appointment, AdditionallyScheduled, PartOfPackage, WasPerformed, FailureRequires, Part, PartUsed, CustomerCars, Inventory, Sale, Owns
 from django.template import loader
 from django.db import transaction
 from .forms import AppointmentForm, ServicePerformedForm, PartUsedForm, SaleForm, CustomerCarsForm, StatsDashboardForm
@@ -77,6 +77,8 @@ def sale(request):
             sale_date = date.today().isoformat()
             sale.date = sale_date
             sale.save()
+
+            Owns.objects.create(client_id=sale.client_id, vin=customer_car)
 
             return redirect('sale_details', vin=sale.vin_id)
 

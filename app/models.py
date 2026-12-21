@@ -155,7 +155,7 @@ class WasPerformed(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['service_id', 'appointment_id'],
+                fields=['service_id', 'appointment_id', 'vin'],
                 name='unique_service_appointment_performed'
             )
         ]
@@ -165,14 +165,6 @@ class PartUsed(models.Model):
     part_id = models.ForeignKey(Part, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField(default=1)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=['performed_id', 'part_id'],
-                name='unique_performed_part'
-            )
-        ]
 
 class FailureRequires(models.Model):
     test_id = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='test')
