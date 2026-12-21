@@ -193,6 +193,7 @@ def appointment_details(request, appointment_id, invalid_part_form=None, invalid
                 else:
                     performed = form.save(commit=False)
                     performed.appointment_id = appointment
+                    performed.vin = appointment.vin
                     performed.save()
 
                     if performed.test_result == 'Fail':
@@ -203,7 +204,7 @@ def appointment_details(request, appointment_id, invalid_part_form=None, invalid
 
                             if not PartOfPackage.objects.filter(package_id=appointment.package_id, service_id=replacement_service).exists():
                                 if not WasPerformed.objects.filter(appointment_id=appointment, service_id=replacement_service).exists():
-                                    AdditionallyScheduled.objects.get_or_create(appointment_id=appointment, service_id=replacement_service)
+                                    AdditionallyScheduled.objects.get_or_create(appointment_id=appointment, service_id=replacement_service, vin_id=appointment.vin_id)
 
                     return redirect('appointment_details', appointment_id=appointment_id)
 
