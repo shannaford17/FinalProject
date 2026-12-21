@@ -31,7 +31,7 @@ class AppointmentForm(forms.ModelForm):
         additional_services = cleaned_data.get('additional_services')
 
         if client and vin:
-            if not Owns.objects.filter(client_id=client, vin=vin.vin).exists():
+            if not Owns.objects.filter(client_id=client, vin=vin).exists():
                 self.add_error('vin', 'The selected customer does not own this vehicle.')
 
         if start and end:

@@ -145,7 +145,7 @@ def schedule_appointment(request):
                 appointment = form.save()
 
                 for service in form.cleaned_data['additional_services']:
-                    AdditionallyScheduled.objects.create(appointment_id=appointment, service_id=service)
+                    AdditionallyScheduled.objects.create(appointment_id=appointment, service_id=service, vin=appointment.vin.vin)
 
             return redirect('service')
 
